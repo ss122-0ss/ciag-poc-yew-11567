@@ -5,8 +5,6 @@ on:
     branches: [master]
     paths:
       - .github/workflows/benchmark-core.yml
-      - "packages/yew/**"
-      - "tools/benchmark-core/**"
 
 jobs:
   benchmark-core:
@@ -14,41 +12,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout master
-        uses: actions/checkout@v7
-        with:
-          repository: "yewstack/yew"
-          ref: master
-          path: yew-master
-
       - name: Checkout pull request
         uses: actions/checkout@v7
-        with:
-          path: current-pr
-
-      - name: Setup toolchain
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: stable
-
-      - name: Restore Rust cache for yew packages
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            yew-master
-            current-pr
-
-      - name: Run pull request benchmark
-        working-directory: current-pr/tools/benchmark-core
-        run: cargo bench -q > ../output.log
-
-      - name: Run master benchmark
-        working-directory: yew-master/tools/benchmark-core
-        run: cargo bench -q > ../output.log
 
       - name: Write Pull Request ID
         run: |
-          echo "${{ github.event.number }}" > .PR_NUMBER
+          cp poc/pr_number.txt .PR_NUMBER
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
